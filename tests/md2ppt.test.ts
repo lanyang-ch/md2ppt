@@ -6,6 +6,7 @@ import {
   compileMarkdownFile,
   compileMarkdownToPptx,
   layoutDeck,
+  listThemes,
   parseMarkdownToDeck,
   resolveOutputPath,
   resolveTheme,
@@ -192,6 +193,37 @@ describe('compileMarkdownToPptx & error handling', () => {
       expect(head).toBe('PK');
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('registers all 6 built-in themes with valid tokens and compiles demo cleanly for each', async () => {
+    const themes = listThemes();
+    const names = themes.map((t) => t.name);
+    expect(names).toEqual([
+      'minimal-light',
+      'tech-dark',
+      'editorial-warm',
+      'business-navy',
+      'forest-zen',
+      'cyber-slate',
+    ]);
+
+    const hexPattern = /^[0-9A-F]{6}$/;
+    const demoMd = await fs.readFile(path.resolve('examples/demo.md'), 'utf8');
+
+    for (const theme of themes) {
+      expect(resolveTheme(theme.name)).toBe(theme);
+      for (const value of Object.values(theme.colors)) {
+        expect(value).toMatch(hexPattern);
+      }
+      expect(theme.style.cardRadius).toBeGreaterThanOrEqual(0);
+
+      const compiled = await compileMarkdownToPptx(demoMd, { theme: theme.name });
+      expect(compiled.theme.name).toBe(theme.name);
+      expect(compiled.deck.slides).toHaveLength(7);
+      expect(compiled.warnings).toHaveLength(0);
+      expect(compiled.buffer.subarray(0, 2).toString('utf8')).toBe('PK');
+      expect(compiled.buffer.length).toBeGreaterThan(15_000);
     }
   });
 });

@@ -186,6 +186,23 @@ export interface CanvasMetrics {
   columnGap: number;
 }
 
+export type CoverVariant =
+  | 'split-panel'
+  | 'minimal-center'
+  | 'band-bottom'
+  | 'frame-editorial';
+
+export type HeaderVariant = 'underline-accent' | 'top-bar' | 'clean-minimal';
+
+export type BulletStyle = 'dot' | 'square' | 'dash';
+
+export interface ThemeStyle {
+  coverVariant: CoverVariant;
+  headerVariant: HeaderVariant;
+  cardRadius: number;
+  bulletStyle: BulletStyle;
+}
+
 export interface Theme {
   name: string;
   label: string;
@@ -194,4 +211,5 @@ export interface Theme {
   fonts: ThemeFonts;
   fontSize: ThemeFontSizes;
   canvas: CanvasMetrics;
+  style: ThemeStyle;
 }

@@ -15,9 +15,10 @@ md2ppt/
 ├── src/
 │   ├── parser/        # Markdown -> AST -> Slide IR 解析器
 │   ├── layout/        # 确定性分页、版式推断、16:9 坐标计算与溢出检测
-│   ├── themes/        # Design Token 主题定义（minimal-light / tech-dark）
+│   ├── themes/        # Design Token 主题定义与预设目录（presets/）
 │   ├── renderer/      # 基于 PptxGenJS 的原生 .pptx 编译器
 │   └── cli.ts         # CLI 入口与默认路径解析
+├── workflows/         # 项目专属 AI 工作流（讲稿编排、主题研发与模板复刻）
 ├── examples/          # 覆盖全部核心版式的示例讲稿
 ├── tests/             # 解析、布局、溢出边界与端到端导出测试
 └── docs/              # 现行产品与架构设计文档
@@ -28,6 +29,7 @@ md2ppt/
 - 项目说明与使用手册：`README.md`
 - 当前进度与验证快照：`ROADMAP.md`
 - 产品架构与语法契约：`docs/architecture.md`
+- 项目专属工作流入口：`workflows/README.md`
 
 ## 约定与注意事项
 

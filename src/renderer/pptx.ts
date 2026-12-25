@@ -153,39 +153,110 @@ function renderListBlock(
         margin: 0,
       });
     } else {
-      const dotSize = row.depth === 0 ? 0.092 : row.depth === 1 ? 0.078 : 0.07;
       const firstLineCenterY =
         cursorY + ((row.fontSize * lineSpacing) / 72) * 0.77;
-      const dotX = box.x + indentX + 0.03;
-      const dotY = firstLineCenterY - dotSize / 2;
+      const bulletStyle = theme.style.bulletStyle;
 
-      if (row.depth === 0) {
-        pptxSlide.addShape('ellipse', {
-          x: dotX,
-          y: dotY,
-          w: dotSize,
-          h: dotSize,
-          fill: { color: theme.colors.accent },
-          line: { type: 'none' },
-        });
-      } else if (row.depth === 1) {
-        pptxSlide.addShape('ellipse', {
-          x: dotX,
-          y: dotY,
-          w: dotSize,
-          h: dotSize,
-          fill: { type: 'none' },
-          line: { color: theme.colors.textMuted, pt: 1.2 },
-        });
+      if (bulletStyle === 'dash') {
+        if (row.depth === 0) {
+          const dashW = 0.135;
+          const dashH = 0.032;
+          pptxSlide.addShape('rect', {
+            x: box.x + indentX + 0.015,
+            y: firstLineCenterY - dashH / 2,
+            w: dashW,
+            h: dashH,
+            fill: { color: theme.colors.accent },
+            line: { type: 'none' },
+          });
+        } else if (row.depth === 1) {
+          const dashW = 0.1;
+          const dashH = 0.026;
+          pptxSlide.addShape('rect', {
+            x: box.x + indentX + 0.03,
+            y: firstLineCenterY - dashH / 2,
+            w: dashW,
+            h: dashH,
+            fill: { color: theme.colors.textMuted },
+            line: { type: 'none' },
+          });
+        } else {
+          const dotSize = 0.062;
+          pptxSlide.addShape('ellipse', {
+            x: box.x + indentX + 0.04,
+            y: firstLineCenterY - dotSize / 2,
+            w: dotSize,
+            h: dotSize,
+            fill: { color: theme.colors.textMuted },
+            line: { type: 'none' },
+          });
+        }
+      } else if (bulletStyle === 'square') {
+        const sqSize = row.depth === 0 ? 0.088 : row.depth === 1 ? 0.076 : 0.064;
+        const sqX = box.x + indentX + 0.03;
+        const sqY = firstLineCenterY - sqSize / 2;
+
+        if (row.depth === 0) {
+          pptxSlide.addShape('rect', {
+            x: sqX,
+            y: sqY,
+            w: sqSize,
+            h: sqSize,
+            fill: { color: theme.colors.accent },
+            line: { type: 'none' },
+          });
+        } else if (row.depth === 1) {
+          pptxSlide.addShape('rect', {
+            x: sqX,
+            y: sqY,
+            w: sqSize,
+            h: sqSize,
+            fill: { type: 'none' },
+            line: { color: theme.colors.textMuted, pt: 1.2 },
+          });
+        } else {
+          pptxSlide.addShape('ellipse', {
+            x: sqX,
+            y: sqY,
+            w: sqSize,
+            h: sqSize,
+            fill: { color: theme.colors.textMuted },
+            line: { type: 'none' },
+          });
+        }
       } else {
-        pptxSlide.addShape('rect', {
-          x: dotX,
-          y: dotY,
-          w: dotSize,
-          h: dotSize,
-          fill: { color: theme.colors.textMuted },
-          line: { type: 'none' },
-        });
+        const dotSize = row.depth === 0 ? 0.092 : row.depth === 1 ? 0.078 : 0.07;
+        const dotX = box.x + indentX + 0.03;
+        const dotY = firstLineCenterY - dotSize / 2;
+
+        if (row.depth === 0) {
+          pptxSlide.addShape('ellipse', {
+            x: dotX,
+            y: dotY,
+            w: dotSize,
+            h: dotSize,
+            fill: { color: theme.colors.accent },
+            line: { type: 'none' },
+          });
+        } else if (row.depth === 1) {
+          pptxSlide.addShape('ellipse', {
+            x: dotX,
+            y: dotY,
+            w: dotSize,
+            h: dotSize,
+            fill: { type: 'none' },
+            line: { color: theme.colors.textMuted, pt: 1.2 },
+          });
+        } else {
+          pptxSlide.addShape('rect', {
+            x: dotX,
+            y: dotY,
+            w: dotSize,
+            h: dotSize,
+            fill: { color: theme.colors.textMuted },
+            line: { type: 'none' },
+          });
+        }
       }
     }
 
@@ -217,58 +288,187 @@ function renderListBlock(
   }
 }
 
+function addCardShape(
+  pptxSlide: PptxSlide,
+  opts: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    radius: number;
+    fillColor: string;
+    borderColor?: string;
+    borderPt?: number;
+    dashType?: 'solid' | 'dash';
+  },
+): void {
+  const line = opts.borderColor
+    ? {
+        color: opts.borderColor,
+        pt: opts.borderPt ?? 0.75,
+        ...(opts.dashType ? { dashType: opts.dashType } : {}),
+      }
+    : { type: 'none' as const };
+
+  if (opts.radius <= 0) {
+    pptxSlide.addShape('rect', {
+      x: opts.x,
+      y: opts.y,
+      w: opts.w,
+      h: opts.h,
+      fill: { color: opts.fillColor },
+      line,
+    });
+  } else {
+    pptxSlide.addShape('roundRect', {
+      x: opts.x,
+      y: opts.y,
+      w: opts.w,
+      h: opts.h,
+      rectRadius: opts.radius,
+      fill: { color: opts.fillColor },
+      line,
+    });
+  }
+}
+
 function renderCoverSlide(
   pptxSlide: PptxSlide,
   slide: LaidOutSlide,
   theme: Theme,
 ): void {
-  const { colors, fonts, fontSize, canvas } = theme;
+  const { colors, fonts, fontSize, canvas, style } = theme;
   pptxSlide.background = { color: colors.background };
 
-  // Top accent bar
-  pptxSlide.addShape('rect', {
-    x: 0,
-    y: 0,
-    w: canvas.width,
-    h: 0.09,
-    fill: { color: colors.accent },
-    line: { type: 'none' },
-  });
+  if (style.coverVariant === 'minimal-center') {
+    // Editorial hairline border frame
+    pptxSlide.addShape('rect', {
+      x: 0.45,
+      y: 0.45,
+      w: canvas.width - 0.9,
+      h: canvas.height - 0.9,
+      fill: { type: 'none' },
+      line: { color: colors.border, pt: 0.75 },
+    });
 
-  // Right decorative geometric panel
-  pptxSlide.addShape('rect', {
-    x: 9.75,
-    y: 0.09,
-    w: canvas.width - 9.75,
-    h: canvas.height - 0.09,
-    fill: { color: colors.accentSoft },
-    line: { type: 'none' },
-  });
+    if (slide.title) {
+      pptxSlide.addText(slide.title, {
+        x: 1.4,
+        y: 2.12,
+        w: canvas.width - 2.8,
+        h: 1.6,
+        fontFace: fonts.heading,
+        fontSize: fontSize.coverTitle,
+        bold: true,
+        color: colors.textPrimary,
+        align: 'center',
+        valign: 'top',
+        lineSpacingMultiple: 1.18,
+      });
+    }
 
-  pptxSlide.addShape('rect', {
-    x: 9.75,
-    y: 0.09,
-    w: 0.06,
-    h: canvas.height - 0.09,
-    fill: { color: colors.accent },
-    line: { type: 'none' },
-  });
+    if (slide.subtitle) {
+      pptxSlide.addText(slide.subtitle, {
+        x: 1.9,
+        y: 3.9,
+        w: canvas.width - 3.8,
+        h: 0.95,
+        fontFace: fonts.body,
+        fontSize: fontSize.coverSubtitle,
+        color: colors.textSecondary,
+        align: 'center',
+        valign: 'top',
+        lineSpacingMultiple: 1.32,
+      });
+    }
 
-  // Accent vertical marker beside cover title
-  pptxSlide.addShape('rect', {
-    x: 0.85,
-    y: 2.05,
-    w: 0.1,
-    h: 2.35,
-    fill: { color: colors.accent },
-    line: { type: 'none' },
-  });
+    // Subtle divider above metadata
+    pptxSlide.addShape('rect', {
+      x: canvas.width / 2 - 1.25,
+      y: 5.2,
+      w: 2.5,
+      h: 0.015,
+      fill: { color: colors.border },
+      line: { type: 'none' },
+    });
 
+    if (slide.metaLine) {
+      pptxSlide.addText(slide.metaLine, {
+        x: 1.9,
+        y: 5.5,
+        w: canvas.width - 3.8,
+        h: 0.45,
+        fontFace: fonts.body,
+        fontSize: 13.5,
+        color: colors.textMuted,
+        align: 'center',
+        valign: 'middle',
+      });
+    }
+    return;
+  }
+
+  if (style.coverVariant === 'band-bottom') {
+    if (slide.title) {
+      pptxSlide.addText(slide.title, {
+        x: 0.95,
+        y: 1.9,
+        w: 11.2,
+        h: 1.55,
+        fontFace: fonts.heading,
+        fontSize: fontSize.coverTitle,
+        bold: true,
+        color: colors.textPrimary,
+        valign: 'top',
+        lineSpacingMultiple: 1.15,
+      });
+    }
+
+    if (slide.subtitle) {
+      pptxSlide.addText(slide.subtitle, {
+        x: 0.95,
+        y: 3.55,
+        w: 10.6,
+        h: 0.95,
+        fontFace: fonts.body,
+        fontSize: fontSize.coverSubtitle,
+        color: colors.textSecondary,
+        valign: 'top',
+        lineSpacingMultiple: 1.3,
+      });
+    }
+
+    // Bottom deep band carrying metadata
+    pptxSlide.addShape('rect', {
+      x: 0,
+      y: 5.68,
+      w: canvas.width,
+      h: canvas.height - 5.68,
+      fill: { color: colors.tableHeaderBg },
+      line: { type: 'none' },
+    });
+
+    if (slide.metaLine) {
+      pptxSlide.addText(slide.metaLine, {
+        x: 0.95,
+        y: 6.3,
+        w: 11.2,
+        h: 0.48,
+        fontFace: fonts.body,
+        fontSize: 14,
+        color: colors.tableHeaderText,
+        valign: 'middle',
+      });
+    }
+    return;
+  }
+
+  // Clean full-canvas left-aligned cover (no empty decorative boxes or edge bars)
   if (slide.title) {
     pptxSlide.addText(slide.title, {
-      x: 1.18,
-      y: 2.0,
-      w: 8.15,
+      x: 0.95,
+      y: 2.15,
+      w: 11.2,
       h: 1.55,
       fontFace: fonts.heading,
       fontSize: fontSize.coverTitle,
@@ -281,9 +481,9 @@ function renderCoverSlide(
 
   if (slide.subtitle) {
     pptxSlide.addText(slide.subtitle, {
-      x: 1.18,
-      y: 3.65,
-      w: 8.25,
+      x: 0.95,
+      y: 3.78,
+      w: 10.8,
       h: 0.95,
       fontFace: fonts.body,
       fontSize: fontSize.coverSubtitle,
@@ -295,9 +495,9 @@ function renderCoverSlide(
 
   if (slide.metaLine) {
     pptxSlide.addText(slide.metaLine, {
-      x: 1.18,
-      y: 5.75,
-      w: 7.8,
+      x: 0.95,
+      y: 5.8,
+      w: 10.8,
       h: 0.45,
       fontFace: fonts.body,
       fontSize: 13.5,
@@ -314,34 +514,58 @@ function renderSectionSlide(
   totalSlides: number,
   deckFooter?: string,
 ): void {
-  const { colors, fonts, fontSize, canvas } = theme;
+  const { colors, fonts, fontSize, canvas, style } = theme;
   pptxSlide.background = { color: colors.surfaceAlt };
 
-  // Left strong accent stripe
-  pptxSlide.addShape('rect', {
-    x: 0,
-    y: 0,
-    w: 0.24,
-    h: canvas.height,
-    fill: { color: colors.accent },
-    line: { type: 'none' },
-  });
+  if (style.coverVariant === 'minimal-center') {
+    pptxSlide.addShape('rect', {
+      x: 0.45,
+      y: 0.45,
+      w: canvas.width - 0.9,
+      h: canvas.height - 1.15,
+      fill: { type: 'none' },
+      line: { color: colors.border, pt: 0.75 },
+    });
 
-  // Small horizontal bar above title
-  pptxSlide.addShape('rect', {
-    x: 1.1,
-    y: 2.55,
-    w: 0.95,
-    h: 0.08,
-    fill: { color: colors.accent },
-    line: { type: 'none' },
-  });
+    if (slide.title) {
+      pptxSlide.addText(slide.title, {
+        x: 1.4,
+        y: 2.75,
+        w: canvas.width - 2.8,
+        h: 1.35,
+        fontFace: fonts.heading,
+        fontSize: fontSize.sectionTitle,
+        bold: true,
+        color: colors.textPrimary,
+        align: 'center',
+        valign: 'top',
+      });
+    }
+
+    if (slide.subtitle) {
+      pptxSlide.addText(slide.subtitle, {
+        x: 2.0,
+        y: 4.2,
+        w: canvas.width - 4.0,
+        h: 0.9,
+        fontFace: fonts.body,
+        fontSize: 18,
+        color: colors.textSecondary,
+        align: 'center',
+        valign: 'top',
+        lineSpacingMultiple: 1.35,
+      });
+    }
+
+    renderFooter(pptxSlide, slide.index, totalSlides, theme, deckFooter);
+    return;
+  }
 
   if (slide.title) {
     pptxSlide.addText(slide.title, {
-      x: 1.1,
+      x: 1.0,
       y: 2.8,
-      w: 11.0,
+      w: 11.2,
       h: 1.35,
       fontFace: fonts.heading,
       fontSize: fontSize.sectionTitle,
@@ -353,9 +577,9 @@ function renderSectionSlide(
 
   if (slide.subtitle) {
     pptxSlide.addText(slide.subtitle, {
-      x: 1.1,
+      x: 1.0,
       y: 4.25,
-      w: 10.5,
+      w: 10.8,
       h: 0.9,
       fontFace: fonts.body,
       fontSize: 18,
@@ -375,16 +599,6 @@ function renderHeader(
 ): void {
   const { colors, fonts, fontSize, canvas } = theme;
 
-  // Top hairline accent
-  pptxSlide.addShape('rect', {
-    x: 0,
-    y: 0,
-    w: canvas.width,
-    h: 0.06,
-    fill: { color: colors.accent },
-    line: { type: 'none' },
-  });
-
   if (slide.title) {
     pptxSlide.addText(slide.title, {
       x: canvas.marginX,
@@ -397,26 +611,6 @@ function renderHeader(
       color: colors.textPrimary,
       valign: 'middle',
       margin: 0,
-    });
-
-    // Subtle divider under title
-    pptxSlide.addShape('rect', {
-      x: canvas.marginX,
-      y: 1.38,
-      w: canvas.width - canvas.marginX * 2,
-      h: 0.02,
-      fill: { color: colors.border },
-      line: { type: 'none' },
-    });
-
-    // Short accent highlight on divider
-    pptxSlide.addShape('rect', {
-      x: canvas.marginX,
-      y: 1.36,
-      w: 1.15,
-      h: 0.05,
-      fill: { color: colors.accent },
-      line: { type: 'none' },
     });
   }
 }
@@ -578,22 +772,25 @@ function renderMeasuredBlock(
 
     case 'code': {
       const headerH = 0.36;
+      const codeRadius = Math.min(theme.style.cardRadius, 0.06);
       // Card background
-      pptxSlide.addShape('roundRect', {
+      addCardShape(pptxSlide, {
         x: box.x,
         y: box.y,
         w: box.w,
         h: box.h,
-        rectRadius: 0.08,
-        fill: { color: colors.codeBg },
-        line: { color: colors.border, pt: 0.5 },
+        radius: codeRadius,
+        fillColor: colors.codeBg,
+        borderColor: colors.border,
+        borderPt: 0.5,
       });
 
-      // Top code header bar
+      // Top code header bar (slightly inset so corners stay flush inside cardRadius)
+      const headerInset = codeRadius > 0 ? 0.04 : 0.015;
       pptxSlide.addShape('rect', {
-        x: box.x + 0.02,
+        x: box.x + headerInset,
         y: box.y + 0.02,
-        w: box.w - 0.04,
+        w: box.w - headerInset * 2,
         h: headerH,
         fill: { color: colors.codeHeaderBg },
         line: { type: 'none' },
@@ -630,25 +827,14 @@ function renderMeasuredBlock(
     }
 
     case 'quote': {
-      // Soft quote card
-      pptxSlide.addShape('roundRect', {
+      // Clean soft quote card without heavy left accent stripe
+      addCardShape(pptxSlide, {
         x: box.x,
         y: box.y,
         w: box.w,
         h: box.h,
-        rectRadius: 0.06,
-        fill: { color: colors.quoteBg },
-        line: { type: 'none' },
-      });
-
-      // Left accent bar
-      pptxSlide.addShape('rect', {
-        x: box.x,
-        y: box.y,
-        w: 0.09,
-        h: box.h,
-        fill: { color: colors.accent },
-        line: { type: 'none' },
+        radius: Math.min(theme.style.cardRadius, 0.08),
+        fillColor: colors.quoteBg,
       });
 
       pptxSlide.addText(
@@ -664,9 +850,9 @@ function renderMeasuredBlock(
           theme,
         ),
         {
-          x: box.x + 0.24,
+          x: box.x + 0.22,
           y: box.y + 0.1,
-          w: box.w - 0.36,
+          w: box.w - 0.44,
           h: Math.max(0.4, box.h - 0.2),
           valign: 'middle',
           margin: 0,
@@ -702,14 +888,16 @@ function renderMeasuredBlock(
             : `第 ${slideIndex} 页图片未找到：${block.url}，已用占位框替代`,
         });
 
-        pptxSlide.addShape('roundRect', {
+        addCardShape(pptxSlide, {
           x: box.x,
           y: box.y,
           w: box.w,
           h: box.h,
-          rectRadius: 0.08,
-          fill: { color: colors.surfaceAlt },
-          line: { color: colors.border, pt: 1, dashType: 'dash' },
+          radius: theme.style.cardRadius,
+          fillColor: colors.surfaceAlt,
+          borderColor: colors.border,
+          borderPt: 1,
+          dashType: 'dash',
         });
 
         pptxSlide.addText(`[图片占位] ${block.alt || block.url}`, {
@@ -780,24 +968,26 @@ export async function renderDeckToPptxBuffer(
       const cardH = canvas.contentBottom - cardY + 0.04;
 
       // Left & right elevated cards
-      pptxSlide.addShape('roundRect', {
+      addCardShape(pptxSlide, {
         x: canvas.marginX,
         y: cardY,
         w: colWidth,
         h: cardH,
-        rectRadius: 0.08,
-        fill: { color: colors.surface },
-        line: { color: colors.border, pt: 0.75 },
+        radius: theme.style.cardRadius,
+        fillColor: colors.surface,
+        borderColor: colors.border,
+        borderPt: 0.75,
       });
 
-      pptxSlide.addShape('roundRect', {
+      addCardShape(pptxSlide, {
         x: canvas.marginX + colWidth + canvas.columnGap,
         y: cardY,
         w: colWidth,
         h: cardH,
-        rectRadius: 0.08,
-        fill: { color: colors.surface },
-        line: { color: colors.border, pt: 0.75 },
+        radius: theme.style.cardRadius,
+        fillColor: colors.surface,
+        borderColor: colors.border,
+        borderPt: 0.75,
       });
 
       for (const measured of slide.placedBlocks) {

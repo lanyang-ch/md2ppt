@@ -10,7 +10,7 @@ program
   .version('0.1.0')
   .argument('[input]', '输入 Markdown 文件路径')
   .option('-o, --output <path>', '输出 .pptx 文件或目录路径（默认与输入文件同目录同名）')
-  .option('-t, --theme <name>', '覆盖文档主题（如 minimal-light / tech-dark）')
+  .option('-t, --theme <name>', '覆盖文档主题（可用 --list-themes 查看全部内置主题）')
   .option('--list-themes', '列出所有内置主题')
   .action(
     async (
